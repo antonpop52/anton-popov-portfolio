@@ -624,6 +624,50 @@ header.in-flight .write{transition:none}
 
 main > button.replay, main > button.motion { display: none !important; }
 
+/* Pocket navigation. The same horizon as the final scene, rendered once. */
+#menu .menu-brand,#menu .menu-home,#menu .menu-art{display:none}
+@media (max-width:760px),(max-aspect-ratio:9/10){
+ #menu{
+  position:fixed;inset:0;width:100%;height:100dvh;max-width:none;max-height:none;
+  padding:0;margin:0;border:0;border-radius:0;color:#faf8f7;background:#040609;
+  isolation:isolate;overflow:auto;overscroll-behavior:contain;
+ }
+ #menu::backdrop{background:#040609;backdrop-filter:none}
+ #menu[open]{display:flex;flex-direction:column;justify-content:center;align-items:center;padding:clamp(72px,12dvh,142px) 0 23dvh}
+ #menu .menu-art{display:block;position:absolute;inset:0;z-index:-1;overflow:hidden;pointer-events:none;background:linear-gradient(180deg,#040609 0%,#03050a 56%,#091326 100%)}
+ #menu .menu-stars{position:absolute;inset:0;width:100%;height:100%}
+ #menu .planet{top:81%;height:clamp(31dvh,72vw,44dvh);transform:translateY(-38.5%)}
+ #menu .menu-brand{display:flex;position:absolute;left:5vw;top:max(16px,env(safe-area-inset-top));height:44px}
+ #menu .menu-brand svg{fill:currentColor}
+ #menu .menu-brand span{display:inline}
+ #menu .close{top:max(16px,env(safe-area-inset-top));right:4vw;color:inherit;background:#ffffff13;font-size:0}
+ #menu .close:before,#menu .close:after{content:'';position:absolute;left:12px;top:21px;width:20px;height:1.6px;background:currentColor;transform:rotate(45deg)}
+ #menu .close:after{transform:rotate(-45deg)}
+ #menu h2{position:absolute;clip-path:inset(100%);height:1px;width:1px;overflow:hidden;margin:0}
+ #menu .item{display:block;width:auto;min-width:50%;flex:none;padding:0 6vw;border:0;text-align:center;
+  color:inherit;font:540 min(13.45vw,7.15dvh)/1.07 Cormorant,Georgia,serif;letter-spacing:-.05em;min-height:max(44px,9.1dvh)}
+ #menu .item:after{content:none}
+ #menu .item[aria-current]{font-style:italic}
+ #menu .item[aria-current]:before{content:'';display:inline-block;width:.16em;height:.16em;border-radius:50%;margin:0 .24em .2em -.4em;background:#639bff}
+ #menu .item:active{color:#aac9ff}
+ #menu button:focus-visible{outline:2px solid #8dbaff;outline-offset:1px}
+ @media (max-height:510px){
+  #menu[open]{display:grid;grid-template-columns:repeat(2,1fr);align-content:center;justify-items:center;gap:0;padding:62px 4vw 17dvh}
+  #menu .item{font-size:min(7vw,10dvh);padding:0 2vw;min-height:max(44px,15dvh)}
+  #menu .planet{top:86%}
+  #menu .close,#menu .menu-brand{top:9px}
+ }
+ @media (prefers-reduced-motion:no-preference){
+  #menu[open] .item{animation:menu-entry 400ms cubic-bezier(.2,.8,.25,1) backwards}
+  @keyframes menu-entry{from{opacity:0;transform:translateY(14px)}}
+ }
+}
+@media (pointer:coarse) and (max-width:760px),(pointer:coarse) and (max-width:1024px) and (max-height:540px){
+ .near,.far,.plate .lead,.plate .tail{filter:none!important}
+ .object-layer>img,.plate .prop{filter:drop-shadow(0 3px 4px #15172d1a)}
+ .service-description,.service-time{filter:none!important}
+}
+
 </style>
   <script>
     if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
@@ -849,7 +893,16 @@ main > button.replay, main > button.motion { display: none !important; }
 </dialog>
 <dialog id="detail" aria-label="Просмотр обложки"><canvas width="960" height="620"></canvas><div><button class="prev" aria-label="Предыдущая обложка">←</button><output></output><button class="next" aria-label="Следующая обложка">→</button></div></dialog>
   <dialog id="menu" aria-labelledby="menu-title">
-    <h2 id="menu-title">Меню</h2>
+    <h2 id="menu-title" tabindex="-1">Меню</h2>
+    <div class="menu-art" aria-hidden="true">
+     <canvas class="menu-stars"></canvas>
+     <div class="planet"><canvas class="surface"></canvas></div>
+    </div>
+    <div class="brand menu-brand" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 148 100" fill="#10100f" role="img" aria-label="Антон Попов">
+  <path d="M0 100 38 0H148V100H124V21H74L104 100H78L52 26 26 100Z"/>
+  <circle cx="52" cy="83" r="13"/>
+</svg><span>Антон Попов</span></div>
+    <button class="item menu-home" data-panel="home">Главная</button>
     <button class="item" data-panel="work">Работы</button>
     <button class="item" data-panel="about">Обо мне</button>
     <button class="item" data-panel="services">Услуги</button><button class="item" data-panel="process">Процесс</button><button class="item" data-panel="contact">Контакты</button>
@@ -883,11 +936,12 @@ motion.onclick = () => {
   toggleMotion();
 };
 reduce.addEventListener('change',()=>{const keepEnd=offset>.95||study.open;
-  paused=reduce.matches;
+  phoneTrip=null;paused=reduce.matches;
   if(loaded){const at=offset>1.45?2:keepEnd?1:0,sel=catalog.active,chapter=flight.active?steps.length:ride.index;resize();window.scrollTo(0,chapter>=0?processY(chapter):sel>=0?serviceY(sel):at===2?distance+travel:at*distance);offset=target=at;sync();draw()}
   if(paused){time=finish;drift=[0,0];if(loaded)draw()} toggleMotion()});
 document.addEventListener('visibilitychange',schedule);
 for(const button of all('[data-panel]')){
+  if(button.closest('#menu'))continue;
   if(button.dataset.panel==='contact'){button.onclick=()=>openContact(true);continue}
   if(button.dataset.panel==='process'){button.onclick=()=>jump(4);continue}
   if(button.dataset.panel==='services'){button.onclick=()=>jump(3);continue}
@@ -1197,7 +1251,7 @@ function processY(idx){return Math.round(distance+travel+ride.start+idx*ride.ste
 // One gesture owns one adjacent stop, including the handoff from n8n
 // to the phone. The animation never locks out the next gesture.
 let burst=null;
-function releaseStop(){burst=null}
+function releaseStop(){burst=null;phoneTrip=null}
 function currentStop(){
  if(flight.active)return offers.length+steps.length;
  if(extraY<catalog.start-1)return -1;
@@ -1251,6 +1305,7 @@ window.addEventListener('wheel',e=>{
  if(!frame)schedule();
 },{passive:false});
 window.addEventListener('touchstart',e=>{
+ if(phoneInput.matches)return;
  if(loaded&&ride.step&&!jumpFrame&&e.touches.length===1&&!get('dialog[open]'))
   burst={origin:currentStop(),expires:performance.now()+800};
  else releaseStop();
@@ -1260,7 +1315,7 @@ window.addEventListener('pointerdown',e=>{
  if(e.pointerType!=='touch')releaseStop();
 },{passive:true});
 window.addEventListener('keydown',releaseStop,true);
-window.addEventListener('resize',releaseStop,{passive:true});
+window.addEventListener('resize',()=>{burst=null},{passive:true});
 // Bound native touch flings, entry from above, and any non-cancelable
 // momentum events a browser may still deliver after a wheel step.
 window.addEventListener('scroll',()=>{
@@ -1457,7 +1512,7 @@ contactPage.addEventListener('keydown',e=>{
 // A small, reusable field travels down the plume. Time comes from the
 // existing flight timeline so reversing the launch retraces the same flame.
 function makePlume(){
- const img=document.createElement('canvas'),w=img.width=128,h=img.height=320;
+ const img=document.createElement('canvas'),w=img.width=phoneInput.matches?72:128,h=img.height=phoneInput.matches?180:320;
  const ctx=img.getContext('2d'),pixels=ctx.createImageData(w,h);
  let seed=139;
  const lattice=Float32Array.from({length:128*128},()=>2*(seed=seed*16807%2147483647)/2147483647-1);
@@ -1559,7 +1614,7 @@ function nightFrame(){
  const now=performance.now();
  if(night.stamp===null)night.stamp=now;
  const dt=now-night.stamp;
- if(dt>=32){
+ if(dt>=(phoneInput.matches?50:32)){
   night.seconds+=Math.min(dt,100)*.001;
   night.stamp=now;
   drawEarth();
@@ -1708,7 +1763,7 @@ function measureBio(){
    fy=by+titleH+Math.min((small?.015:.023)*H,24);
    const gutter=Math.min((small?.021:.032)*H,27);
    const rest=H-fy-gutter-bioStory.offsetHeight-Math.max(25,H*.036);
-   fh=Math.max(Math.min(W*.87,H*(small?.39:.46)),Math.min(rest,W*1.04,H*.49));
+   fh=Math.max(Math.min(W*.87,H*(phoneInput.matches?.325:small?.39:.46)),Math.min(rest,W*1.04,H*.49));
    fw=Math.min(W*.90,fh*.845);
    fx=(W-fw)/2;
    bio.style.setProperty('--by',by+'px');
@@ -1817,6 +1872,7 @@ function renderBio(p){
 }
 
 function resize(){
+  phoneTrip=null;
   const keepChapter=flight.active?steps.length:loaded&&ride.index>=0?ride.index:null;
   const keepService=loaded&&distance&&catalog.step&&scrollY>=distance+travel+catalog.start-1 ? Math.max(0,(scrollY-distance-travel-catalog.start)/catalog.step) : null;
   const restore=loaded&&distance&&scrollY>=distance-1?clamp((scrollY-distance)/travel):null;
@@ -1829,7 +1885,7 @@ function resize(){
   stage.style.setProperty('--fit',String(fit));
   const b=stage.getBoundingClientRect();
   layout(b,fit);
-  w=b.width;h=b.height;dpr=Math.min(devicePixelRatio,2);
+  w=b.width;h=b.height;dpr=Math.min(devicePixelRatio,phoneInput.matches?(leanPhone?1.25:1.6):2);
   for(const scene of [bg,fg]){
     scene.canvas.width=Math.round(W*dpr);scene.canvas.height=Math.round(H*dpr);
     Object.assign(scene.canvas.style,{width:W/fit+'px',height:H/fit+'px',left:-ox/fit+'px',top:-oy/fit+'px'});
@@ -1949,9 +2005,11 @@ function layout(b,fit){
 }
 function makeCover(id,i){
  const c=document.createElement('canvas');
- if(i===4){c.width=1440;c.height=930;caseArtwork(c,0);return c}
- c.width=960;c.height=620;
- const g=c.getContext('2d');
+ if(i===4&&!phoneInput.matches){c.width=1440;c.height=930;caseArtwork(c,0);return c}
+ const scale=phoneInput.matches?.6:1;
+ c.width=960*scale;c.height=620*scale;
+ if(i===4){caseArtwork(c,0);return c}
+ const g=c.getContext('2d');g.scale(scale,scale);
  const photo=(x=0,y=0,width=960,height=620)=>{
    if(id<4)g.drawImage(atlas,id%2*768+4,Math.floor(id/2)*512+4,760,504,x,y,width,height);
    else {const k=id-4;g.drawImage(landscapes,k%3*512+4,Math.floor(k/3)*1024/3+5,504,330,x,y,width,height)}
@@ -1983,15 +2041,19 @@ function makeCover(id,i){
  else {type('Тихий дом',50,530,121,'italic 600');small('СТУДИЯ ИНТЕРЬЕРА',57,570)}
  return c;
 }
+let orbitHidden=false;
 function draw(){
  if(!loaded)return;
  reveal();
  const s=offset,p=clamp((s-1.082)/.918);
- renderBio(p);
- renderServices(p);
+ const behindProcess=phoneInput.matches&&p===1&&ride.enter===1&&
+   extraY>=ride.start-ride.step*.5&&!catalog.refresh;
+ if(!behindProcess){renderBio(p);renderServices(p)}
  renderProcess(p);
  renderLaunch();
  if(p>=.41){
+  if(phoneInput.matches&&orbitHidden)return;
+  orbitHidden=true;
   book.style.visibility=hits.style.visibility=foot.style.visibility='hidden';
   bg.clearRect(0,0,W,H);fg.clearRect(0,0,W,H);
   headline.inert=true;headline.style.opacity=0;portrait.style.opacity=0;
@@ -1999,6 +2061,7 @@ function draw(){
   for(const el of [...badges,...floats])el.style.opacity=0;
   return;
  }
+ orbitHidden=false;
  const leave=cut(.008,.165), sink=cut(.015,.25), spread=cut(.04,.345);
  const gather=cut(.519,.694),settle=cut(.683,.805), wordIn=cut(.13,.31);
  const isEnd=s>=.987&&!p,active=s>.001;
@@ -2057,7 +2120,7 @@ function draw(){
    
    const baseH=(ring?ring.height:Math.min(w*.139,h*.195))*t;
    const rx=ring?radius:radius*(.75+.25*t);
-   const steps=active?64:48;
+   const steps=phoneInput.matches?(leanPhone?(active?16:12):(active?24:16)):(active?64:48);
    const centreY=ring?cy:cy+(1-t)*h*.095;
    const iris=ring&&i===lead&&clock<birth+305;
    const open=iris?soft(clock,birth,birth+302):1;
@@ -2109,7 +2172,9 @@ function draw(){
    const firstImage=ring&&i===lead&&clock<birth+305?aperture(clock):null;
    for(let j=0;j<steps;j++){
      const right=pos((j+1)/steps),dx=right.x-left.x;
-     if(Math.abs(dx)>.04){
+     if(Math.abs(dx)>.04&&(!phoneInput.matches||
+       (Math.max(left.x,right.x)>=-2&&Math.min(left.x,right.x)<=W+2&&
+        Math.max(left.y+left.v/2,right.y+right.v/2)>=-2&&Math.min(left.y-left.v/2,right.y-right.v/2)<=H+2))){
        const front=dx>0||land>.02;
        const g=front?fg:bg, v=(left.v+right.v)/2;
        const dy=right.y-left.y;
@@ -2184,6 +2249,7 @@ function animate(now){
    if(!paused||session.active)frame=requestAnimationFrame(animate);
    return;
  }
+ if(phoneTrip){advancePhone(elapsed);return}
  if(target>0 && time<finish)time=Math.min(finish,time+elapsed*4);
  // A fast fling may cross the whole flat segment in one frame.
  // Hold the rendered gallery briefly, without blocking native scrolling.
@@ -2252,6 +2318,7 @@ function prepareScreen(){
 }
 function startIntro(){
  if(!loaded)return;
+ phoneTrip=null;stepDirection=0;
  if(flight.active||flight.t){releaseStop();window.scrollTo(0,0);sync();offset=target=0;draw()}
  cancelAnimationFrame(jumpFrame);window.scrollTo(0,0);target=offset=0;
  paused=false;time=phase=0;pointer=[0,0];drift=[0,0];
@@ -2448,7 +2515,7 @@ function introFrame(clock){
  skip.hidden=t>=entry;
  logo.style.opacity=t<3955?'0':'';
  brand.querySelector('span').style.opacity=soft(t,3900,4180);
- draw();
+ if(!phoneInput.matches||t===0||t>=birth)draw();
  headline.style.opacity=soft(t,3690,3950);
  paintIntro(t);
  if(t>=stop)dismissIntro(false);
@@ -2629,6 +2696,154 @@ function requestClose(){
 }
 get('.return').onclick=requestClose;get('.xcase').onclick=requestClose;
 study.oncancel=e=>{e.preventDefault();requestClose()};
+// A phone flick owns one destination. Keep the document at real stop
+// coordinates so browser navigation, taps and keyboard share the same state.
+const phoneInput=matchMedia('(pointer:coarse) and (max-width:760px), (pointer:coarse) and (max-width:1024px) and (max-height:540px)');
+const leanPhone=navigator.hardwareConcurrency<=4 || navigator.deviceMemory<=4;
+let phoneTrip=null, phoneTouch=null, lastStep=-Infinity, stepDirection=0;
+
+function phoneStops(){
+ const bioY=distance+travel;
+ const stops=[0,distance,bioY];
+ // A short viewport may need its own stop for the last lines and CTA.
+ if(bioLayout.overflow>8)stops.push(bioY+Math.ceil(bioLayout.overflow));
+ for(let i=0;i<=offers.length+steps.length;i++)stops.push(stopY(i));
+ return stops;
+}
+
+function movePhone(dir){
+ const stops=phoneStops();
+ const from=stops.reduce((a,b)=>Math.abs(scrollY-a)<Math.abs(scrollY-b)?a:b);
+ const to=stops[stops.indexOf(from)+dir];
+ if(to===undefined)return;
+ const now=performance.now();
+ const still=reduce.matches||paused;
+ // No queued momentum. A reversal can interrupt even a long transition.
+ if(!still&&dir===stepDirection&&(phoneTrip||now-lastStep<(ride.index<0?540:715)))return;
+ lastStep=now;stepDirection=dir;
+ const start=offset,extra=extraY;
+ releaseStop();
+ gridUntil=0;
+ window.scrollTo(0,to);
+ sync();
+ if(!still&&Math.min(from,to)<serviceY(0)){
+   const section=Math.min(from,to);
+   const duration=section===0?1560:section===distance?1140:
+     Math.max(from,to)===serviceY(0)?810:380;
+   const remaining=Math.abs(target-start)+Math.abs(extraY-extra)/catalog.start;
+   phoneTrip={start,extra,end:extraY,duration:duration*Math.max(.28,Math.min(1,remaining)),elapsed:0};
+   extraY=extra;
+ }else{
+   offset=target;
+   draw();
+ }
+ if(!frame)schedule();
+}
+
+function advancePhone(elapsed){
+ const trip=phoneTrip;
+ // Cap the visual jump on a missed frame, especially when decoding art.
+ trip.elapsed+=Math.min(40,elapsed);
+ const t=clamp(trip.elapsed/trip.duration);
+ const ease=smooth(t);
+ offset=mix(trip.start,target,ease);
+ extraY=mix(trip.extra,trip.end,ease);
+ if(t===1){offset=target;extraY=trip.end;phoneTrip=null}
+ draw();
+ if(phoneTrip||!offset)frame=requestAnimationFrame(animate);
+ else last=0;
+}
+
+function beginPhone(e){
+ phoneTouch=null;
+ if(e.touches.length!==1||!loaded||!ride.step||get('dialog[open]')||window.visualViewport?.scale>1.01)return;
+ const t=e.touches[0];
+ phoneTouch={x:t.clientX,y:t.clientY,used:session.active};
+ burst=null;
+}
+function dragPhone(e){
+ const finger=phoneTouch;
+ if(!finger||e.touches.length!==1)return;
+ const t=e.touches[0],dy=finger.y-t.clientY,dx=finger.x-t.clientX;
+ // Cancel the native fling before iOS starts momentum, never after scroll.
+ if(e.cancelable)e.preventDefault();
+ if(finger.used||Math.abs(dy)<8||(!finger.vertical&&Math.abs(dx)>Math.abs(dy)*1.3))return;
+ finger.vertical=true;touchStart=null;
+ if(Math.abs(dy)<Math.max(34,Math.min(52,H*.057)))return;
+ finger.used=true;
+ movePhone(Math.sign(dy));
+}
+function endPhone(){phoneTouch=null}
+function bindPhone(){
+ const method=phoneInput.matches?'addEventListener':'removeEventListener';
+ window[method]('touchstart',beginPhone,{passive:true});
+ window[method]('touchmove',dragPhone,{passive:false});
+ window[method]('touchend',endPhone,{passive:true});
+ window[method]('touchcancel',endPhone,{passive:true});
+ endPhone();
+}
+phoneInput.addEventListener('change',bindPhone);
+bindPhone();
+
+// The menu is a still rendering. No second animation loop or image download.
+const mobileMenu=get('#menu'), menuButton=get('.burger');
+function paintMenu(){
+ const stars=mobileMenu.querySelector('.menu-stars');
+ const ratio=Math.min(1.5,devicePixelRatio);
+ stars.width=Math.round(mobileMenu.clientWidth*ratio);
+ stars.height=Math.round(mobileMenu.clientHeight*ratio);
+ const c=stars.getContext('2d');
+ for(const [x,y,z,k] of field){
+  c.fillStyle='rgba(218,231,255,'+(.09+k*.50)+')';
+  c.beginPath();c.arc(x*stars.width,y*stars.height,(.28+.67*z*z)*ratio,0,Math.PI*2);c.fill();
+ }
+ const land=mobileMenu.querySelector('.surface');
+ drawEarth();
+ if(terrain.naturalWidth){
+  land.width=surface.width;land.height=surface.height;
+  land.getContext('2d').drawImage(surface,0,0);
+ }
+}
+function menuPlace(){
+ if(flight.active)return 'contact';
+ if(ride.index>=0)return 'process';
+ if(catalog.active>=0)return 'services';
+ return offset>1.45?'about':offset>.5?'work':'home';
+}
+menuButton.onclick=event=>{
+ const active=menuPlace();
+ const items=all('#menu .item');
+ items.forEach((b,i)=>{
+  if(b.dataset.panel===active)b.setAttribute('aria-current','location');
+  else b.removeAttribute('aria-current');
+  b.style.animationDelay=i*30+'ms';
+ });
+ mobileMenu.showModal();
+ if(event.detail)get('#menu-title').focus({preventScroll:true});
+ menuButton.setAttribute('aria-expanded','true');
+ schedule();
+ paintMenu();
+};
+menuButton.setAttribute('aria-expanded','false');
+mobileMenu.addEventListener('close',()=>menuButton.setAttribute('aria-expanded','false'));
+terrain.addEventListener('load',()=>{if(mobileMenu.open)paintMenu()});
+function menuGo(panel){
+ mobileMenu.close();
+ if(panel==='contact'){openContact(true);return}
+ releaseStop();
+ cancelAnimationFrame(jumpFrame);jumpFrame=0;
+ const [dest,focus]={
+  home:[0,action],work:[distance,word],about:[distance+travel,get('#bio-title')],
+  services:[serviceY(0),serviceButtons[0]],process:[processY(0),steps[0]]
+ }[panel];
+ gridUntil=0;time=finish;stepDirection=0;
+ window.scrollTo(0,dest);sync();offset=target;
+ flight.direct=true;draw();flight.direct=false;
+ focus.focus({preventScroll:true});
+ schedule();
+}
+for(const button of all('#menu [data-panel]'))button.onclick=()=>menuGo(button.dataset.panel);
+
 history.scrollRestoration='manual';
 window.addEventListener('popstate',()=>{
  if(location.hash==='#srez')openStudy(false);
