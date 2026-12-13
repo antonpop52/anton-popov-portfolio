@@ -2236,7 +2236,7 @@ function joint(p){
 
 const drawing=get('#signature'),pen=drawing.getContext('2d'),skip=get('#skip');
 const brand=get('button.brand'),logo=brand.querySelector('svg');
-const storageKey='anton-ap-flight-v1';
+
 const session={clock:0,active:false,rect:null};
 const curve=x=>x*x*x*(x*(x*6-15)+10);
 const ramp=(t,a,b)=>clamp((t-a)/(b-a));
@@ -2273,13 +2273,12 @@ function dismissIntro(quick){
  }
 }
 function initIntro(){
- let seen=false;
- try{seen=localStorage.getItem(storageKey)==='1'}catch{}
- if(!seen&&!reduce.matches&&scrollY<2){
-   startIntro();
-   try{localStorage.setItem(storageKey,'1')}catch{}
- }else{time=finish;draw()}
+ if(!reduce.matches)startIntro();
+ else{time=finish;draw()}
 }
+window.addEventListener('pageshow',event=>{
+ if(event.persisted && !location.hash && !reduce.matches)startIntro();
+});
 skip.onclick=()=>dismissIntro(true);
 brand.onclick=replay.onclick=startIntro;
 window.addEventListener('keydown',e=>{
