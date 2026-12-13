@@ -1872,7 +1872,9 @@ function renderBio(p){
 }
 
 function resize(){
-  phoneTrip=null;
+  const trip=phoneInput.matches&&loaded?phoneTrip:null;
+  const previousStart=catalog.start;
+  if(!trip)phoneTrip=null;
   const keepChapter=flight.active?steps.length:loaded&&ride.index>=0?ride.index:null;
   const keepService=loaded&&distance&&catalog.step&&scrollY>=distance+travel+catalog.start-1 ? Math.max(0,(scrollY-distance-travel-catalog.start)/catalog.step) : null;
   const restore=loaded&&distance&&scrollY>=distance-1?clamp((scrollY-distance)/travel):null;
@@ -1893,11 +1895,12 @@ function resize(){
   }
   if(loaded){
     prepareScreen();
-    if(restore!==null)window.scrollTo(0,keepChapter!==null?processY(keepChapter):atBottom?track.offsetHeight:keepService!==null?serviceY(keepService):distance+restore*travel);
+    if(trip)rebasePhoneTrip(trip,previousStart);
+    else if(restore!==null)window.scrollTo(0,keepChapter!==null?processY(keepChapter):atBottom?track.offsetHeight:keepService!==null?serviceY(keepService):distance+restore*travel);
     sync();if(session.active)introFrame(session.clock);else draw()
   }
 }
-const observer=new ResizeObserver(resize);
+const observer=new ResizeObserver(observeLayout);
 [stage,get('main'),get('.headline'),get('.track')].forEach(node=>observer.observe(node));
 document.fonts.ready.then(resize);
 
@@ -2213,6 +2216,7 @@ function draw(){
 }
 let jumpFrame=0;
 function sync(){
+ if(phoneTrip)return;
  target=scrollY<=distance?clamp(scrollY/distance):1+clamp((scrollY-distance-gridRunway)/(travel-gridRunway));
  extraY=Math.max(0,scrollY-distance-travel);
  if(reduce.matches||paused)target=target>1.45?2:target>.45?1:0;
@@ -2227,7 +2231,8 @@ function jump(end){
  const duration=Math.min(end>=3||from>=serviceY(0)?1450:3000,Math.max(550,Math.abs(from-dest)/H*855));
  function tick(now){
    const t=paused||reduce.matches?1:clamp((now-begin)/duration);
-   window.scrollTo(0,mix(from,dest,smooth(t)));
+   const endY=phoneInput.matches&&end===1?distance:phoneInput.matches&&end===2?distance+travel:dest;
+   window.scrollTo(0,mix(from,endY,smooth(t)));
    if(t<1)jumpFrame=requestAnimationFrame(tick);
    else {
     jumpFrame=0;sync();offset=target;draw();
@@ -2731,13 +2736,38 @@ function movePhone(dir){
    const duration=section===0?1560:section===distance?1140:
      Math.max(from,to)===serviceY(0)?810:380;
    const remaining=Math.abs(target-start)+Math.abs(extraY-extra)/catalog.start;
-   phoneTrip={start,extra,end:extraY,duration:duration*Math.max(.28,Math.min(1,remaining)),elapsed:0};
+   const destination=to===serviceY(0)?'services':to>distance+travel?'bioEnd':'page';
+   phoneTrip={start,extra,destination,end:extraY,duration:duration*Math.max(.28,Math.min(1,remaining)),elapsed:0};
    extraY=extra;
  }else{
    offset=target;
    draw();
  }
  if(!frame)schedule();
+}
+
+// Ignore the second observation caused by writing --extra to the track.
+// A changing browser toolbar can otherwise rebuild three canvases every frame.
+let viewportTimer;
+function observeLayout(entries){
+ if(!phoneInput.matches){resize();return}
+ if(entries.every(e=>e.target===track))return;
+ clearTimeout(viewportTimer);
+ const toolbar=loaded&&W===innerWidth&&get('main').offsetHeight!==H;
+ // Stay outside the observer delivery pass: layout also writes track height.
+ viewportTimer=setTimeout(resize,toolbar?80:0);
+}
+
+// Reproject the same destination and elapsed animation time on the new layout.
+// The extra stop for short bios can disappear when the toolbar collapses.
+function rebasePhoneTrip(trip,previousStart){
+ const ratio=catalog.start/previousStart;
+ trip.extra*=ratio;
+ extraY*=ratio;
+ trip.end=trip.destination==='services'?catalog.start:
+          trip.destination==='bioEnd'?Math.ceil(bioLayout.overflow):0;
+ const y=target===0?0:target===1?distance:distance+travel+trip.end;
+ if(Math.abs(scrollY-y)>.5)window.scrollTo(0,y);
 }
 
 function advancePhone(elapsed){
