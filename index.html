@@ -1871,6 +1871,35 @@ function renderBio(p){
  bioStory.style.transform='translateY('+((1-text)*40)+'px)';
 }
 
+// During the resting orbit each half of the ring fits in a short band.
+// Give each band native phone pixels without allocating two full 3x screens.
+let orbitFit=1,orbitScale=1,orbitCropped=false;
+function sizeOrbit(fit,cropped){
+ orbitFit=fit;
+ orbitCropped=cropped;
+ const scale=orbitScale=cropped?Math.min(devicePixelRatio,3):dpr;
+ const center=oy+h*.387;
+ const tilt=h*.217;
+ // Allow for the slant, card height, spring and pointer drift.
+ const gap=Math.min(w*.139,h*.195)*.55+w*.021+h*.026+3;
+ for(const scene of [bg,fg]){
+  const y=cropped?Math.floor((center-gap-(scene===fg?tilt:0))*scale):0;
+  const bottom=cropped?Math.ceil((center+gap+(scene===fg?0:tilt))*scale):Math.round(H*scale);
+  const height=cropped?(bottom-y)/scale:H;
+  scene.orbitY=y;
+  const c=scene.canvas;
+  c.width=Math.round(W*scale);c.height=bottom-y;
+  Object.assign(c.style,{width:W/fit+'px',height:height/fit+'px',left:-ox/fit+'px',top:(y/scale-oy)/fit+'px'});
+  scene.setTransform(scale,0,0,scale,0,-y);
+  if(cropped)scene.imageSmoothingQuality='medium';
+ }
+}
+function updateOrbit(){
+ const resting=phoneInput.matches&&devicePixelRatio>dpr&&offset===0&&
+               (session.active?session.clock>=4000:time>=2100);
+ if(resting!==orbitCropped)sizeOrbit(orbitFit,resting);
+}
+
 function resize(){
   const trip=phoneInput.matches&&loaded?phoneTrip:null;
   const previousStart=catalog.start;
@@ -1888,11 +1917,7 @@ function resize(){
   const b=stage.getBoundingClientRect();
   layout(b,fit);
   w=b.width;h=b.height;dpr=Math.min(devicePixelRatio,phoneInput.matches?(leanPhone?1.25:1.6):2);
-  for(const scene of [bg,fg]){
-    scene.canvas.width=Math.round(W*dpr);scene.canvas.height=Math.round(H*dpr);
-    Object.assign(scene.canvas.style,{width:W/fit+'px',height:H/fit+'px',left:-ox/fit+'px',top:-oy/fit+'px'});
-    scene.setTransform(dpr,0,0,dpr,0,0);
-  }
+  sizeOrbit(fit,orbitCropped&&phoneInput.matches);
   if(loaded){
     prepareScreen();
     if(trip)rebasePhoneTrip(trip,previousStart);
@@ -2065,6 +2090,8 @@ function draw(){
   return;
  }
  orbitHidden=false;
+ updateOrbit();
+ const dpr=orbitScale;
  const leave=cut(.008,.165), sink=cut(.015,.25), spread=cut(.04,.345);
  const gather=cut(.519,.694),settle=cut(.683,.805), wordIn=cut(.13,.31);
  const isEnd=s>=.987&&!p,active=s>.001;
@@ -2181,8 +2208,8 @@ function draw(){
        const front=dx>0||land>.02;
        const g=front?fg:bg, v=(left.v+right.v)/2;
        const dy=right.y-left.y;
-       if(dx<0)g.setTransform(-dpr*dx,-dpr*dy,0,dpr*v,dpr*right.x,dpr*(right.y-v/2));
-       else g.setTransform(dpr*dx,dpr*dy,0,dpr*v,dpr*left.x,dpr*(left.y-v/2));
+       if(dx<0)g.setTransform(-dpr*dx,-dpr*dy,0,dpr*v,dpr*right.x,dpr*(right.y-v/2)-g.orbitY);
+       else g.setTransform(dpr*dx,dpr*dy,0,dpr*v,dpr*left.x,dpr*(left.y-v/2)-g.orbitY);
        const strip=(tex,opacity,mirror)=>{
          const slice=tex.width/steps;
          g.globalAlpha=opacity*alpha;
@@ -2193,7 +2220,7 @@ function draw(){
      }
      left=right;
    }
-   for(const g of [bg,fg]){g.setTransform(dpr,0,0,dpr,0,0);g.globalAlpha=1}
+   for(const g of [bg,fg]){g.setTransform(dpr,0,0,dpr,0,-g.orbitY);g.globalAlpha=1}
  }
   badges.forEach((b,i)=>{
     const start=1670+i*175;
