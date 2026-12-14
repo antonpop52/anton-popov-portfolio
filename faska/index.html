@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f8f6f0">
+  <title>Фаска — мебель по индивидуальным размерам</title>
+  <meta name="description" content="Мебельная мастерская «Фаска». Кухни, гардеробные и домашние библиотеки по индивидуальным размерам. Выберите мебель и подготовьте задание для мастера.">
+  <meta property="og:title" content="Фаска — мебельная мастерская">
+  <meta property="og:description" content="Кухни, гардеробные и библиотеки по индивидуальным размерам.">
+  <meta property="og:image" content="assets/hero.webp">
+  <link rel="icon" href="assets/sign.svg" type="image/svg+xml">
+  <link rel="preload" href="assets/onest.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="app.js"></script>
+</head>
+<body id="top">
+  <svg class="defs" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="brand" viewBox="0 0 202 40">
+      <g fill="currentColor" fill-rule="evenodd">
+        <path d="M19 0h6v4h2a16 16 0 1 1 0 32h-2v4h-6v-4h-2a16 16 0 1 1 0-32h2Zm0 10h-2a10 10 0 1 0 0 20h2Zm6 0v20h2a10 10 0 1 0 0-20Z"/>
+        <path id="letter" d="M42 37 56 3h7l14 34h-7l-3.1-8H52.1L49 37Zm12.2-13h10.6L59.5 10Z"/>
+        <path d="M110.5 26.3a17.6 17.6 0 1 1 0-12.6h-6.9a11.2 11.6 0 1 0 0 12.6Z"/>
+        <path d="M116 3h6.5v14h5l11-14h8l-13.4 16.4L147.5 37H139l-11.5-14h-5v14H116Z"/>
+        <use href="#letter" x="106"/>
+        <path d="M187 3h14l-6 6h-14Z"/>
+      </g>
+    </symbol>
+    <symbol id="plus" viewBox="0 0 24 24"><path d="M3 12h18M12 3v18" fill="none" stroke="currentColor" stroke-width="1.5"/></symbol>
+  </svg>
+  <a class="skip" href="#main">К содержанию</a>
+  <header class="wrap header">
+    <a class="logo" href="#top" aria-label="Фаска, на главную"><svg aria-hidden="true"><use href="#brand"/></svg></a>
+    <button class="burger" aria-controls="nav" aria-expanded="false" aria-label="Меню"><span></span><span></span></button>
+    <nav id="nav" aria-label="Основное меню">
+      <a href="#collection">Коллекции</a>
+      <a href="#studio">Мастерская</a>
+      <a href="#process">Как мы работаем</a>
+      <a href="#contacts">Контакты</a>
+      <a href="#brief" class="mobile-link">Начать проект</a>
+    </nav>
+    <a class="btn head-btn" href="#brief">Начать проект</a>
+  </header>
+  <main id="main">
+    <section class="hero">
+      <img class="hero-image" src="assets/hero.webp" alt="Кухня из тёмного ореха с каменным островом и двумя барными стульями" fetchpriority="high" width="1838" height="856">
+      <div class="wrap intro">
+        <h1>Мебель по мерке<br>вашего дома</h1>
+        <p>Проектируем и изготавливаем кухни,<br class="wide"> гардеробные и&nbsp;библиотеки на&nbsp;заказ.</p>
+        <div class="actions">
+          <a class="btn" href="#brief">Начать проект</a>
+          <a class="jump" href="#collection">Смотреть коллекции</a>
+        </div>
+      </div>
+      <button class="hero-more" data-project="0" aria-label="Подробнее о кухне из ореха с островом"><span>Орех и травертин</span><i><svg><use href="#plus"/></svg></i></button>
+    </section>
+    <section class="wrap" id="collection" aria-labelledby="gallery-title">
+      <h2 id="gallery-title">Коллекции</h2>
+      <div class="gallery">
+        <button data-project="1"><img src="assets/kitchen.webp" width="762" height="506" alt="Светлая угловая кухня с открытой полкой"><span>Кухни</span></button>
+        <button data-project="2"><img src="assets/wardrobe.webp" width="762" height="506" alt="Гардеробная со стеклянными дверями и встроенным светом"><span>Гардеробные</span></button>
+        <button data-project="3"><img src="assets/library.webp" width="762" height="506" alt="Стеллаж во всю стену с закрытыми нижними секциями"><span>Библиотеки</span></button>
+      </div>
+    </section>
+    <section class="studio" id="studio">
+      <img src="assets/detail.webp" width="762" height="506" loading="lazy" alt="Скошенная кромка ящика из ореха под столешницей из травертина">
+      <div>
+        <p class="label">Мастерская «Фаска»</p>
+        <h2>Вместо ручки —<br>скос на торце</h2>
+        <p>Проведите рукой под столешницей. Пальцы находят скошенный край, и&nbsp;ящик легко открывается. Этот срез называется фаской. Он и&nbsp;дал имя нашей мастерской.</p>
+        <p>С&nbsp;таких мелочей мы начинаем разговор о&nbsp;мебели. Какой рукой вы открываете шкаф? Где ставите чашку, когда читаете? От ответов зависят высота полок, глубина ящиков и&nbsp;даже направление открывания дверей.</p>
+      </div>
+    </section>
+    <section class="wrap split" id="process">
+      <h2>Как мы работаем</h2>
+      <div>
+        <details open>
+          <summary>Знакомство и замер</summary>
+          <p>Начнём с плана комнаты или пары фотографий. Обсудим, что нужно хранить и как вы пользуетесь пространством. На замере проверим углы, отметим выводы воды, розетки и вентиляцию.</p>
+        </details>
+        <details>
+          <summary>Эскиз и материалы</summary>
+          <p>Покажем расположение секций и размеры на чертеже. Подберём шпон, цвет фасадов и фурнитуру. Образцы лучше посмотреть дома при дневном и вечернем свете.</p>
+        </details>
+        <details>
+          <summary>Смета и изготовление</summary>
+          <p>Разделим смету на мебель, фурнитуру, доставку и монтаж. Согласуем сроки и чертежи до начала работы в мастерской. При раскрое подберём рисунок шпона на соседних фасадах.</p>
+        </details>
+        <details>
+          <summary>Монтаж и приёмка</summary>
+          <p>Соберём мебель на месте, выровняем зазоры и отрегулируем петли. Вместе проверим ход каждого ящика и покажем, как ухаживать за выбранным покрытием.</p>
+        </details>
+      </div>
+    </section>
+    <section class="wrap split" id="brief">
+      <div>
+        <h2>Начать проект</h2>
+        <p>Соберите короткий бриф для мастера. Его можно скачать или отправить тому, с&nbsp;кем обсуждаете интерьер.</p>
+      </div>
+      <form id="request">
+        <fieldset>
+          <legend>Какая мебель нужна?</legend>
+          <div class="choices">
+            <label><input type="radio" name="type" value="Кухня" checked><span>Кухня</span></label>
+            <label><input type="radio" name="type" value="Гардеробная"><span>Гардеробная</span></label>
+            <label><input type="radio" name="type" value="Библиотека"><span>Библиотека</span></label>
+          </div>
+        </fieldset>
+        <label for="size">Примерные размеры</label>
+        <input id="size" name="size" placeholder="Например, стена 3,2 м, потолок 2,7 м" maxlength="160">
+        <label for="notes">Что важно учесть?</label>
+        <textarea id="notes" name="notes" rows="3" maxlength="1600" placeholder="Планировка, материалы, техника, хранение"></textarea>
+        <button class="btn" type="submit">Составить бриф</button>
+      </form>
+    </section>
+  </main>
+  <footer class="wrap" id="contacts">
+    <div class="foot-main">
+      <div>
+        <a class="logo" href="#top" aria-label="Фаска, в начало"><svg aria-hidden="true"><use href="#brand"/></svg></a>
+        <p>Мебельная мастерская</p>
+      </div>
+      <address>
+        <a href="tel:+78124532131">+7 (812) 453-21-31</a>
+        <a href="mailto:hello@faska-mebel.ru">hello@faska-mebel.ru</a>
+      </address>
+    </div>
+    <div class="foot-links">
+      <a href="#collection">Коллекции</a>
+      <a href="#studio">Мастерская</a>
+      <a href="#process">Как мы работаем</a>
+      <a href="#brief">Начать проект</a>
+      <a class="jump" href="#top">Наверх</a>
+    </div>
+  </footer>
+
+  <dialog id="project" aria-labelledby="title">
+    <button class="close" aria-label="Закрыть" autofocus><svg><use href="#plus"/></svg></button>
+    <img id="photo" alt="">
+    <div class="content">
+      <h2 id="title" aria-live="polite"></h2>
+      <p id="description"></p>
+      <div class="tools">
+        <a href="#brief" class="btn" id="choose">Выбрать для брифа</a>
+        <div class="pages">
+          <button aria-label="Предыдущий интерьер">Назад</button>
+          <button aria-label="Следующий интерьер">Далее</button>
+        </div>
+      </div>
+    </div>
+  </dialog>
+  <dialog id="result" aria-labelledby="result-title">
+    <button class="close" aria-label="Закрыть"><svg><use href="#plus"/></svg></button>
+    <div class="content">
+      <h2 id="result-title">Бриф для мастера</h2>
+      <p id="text"></p>
+      <div class="tools">
+        <a class="btn" id="download" download="Фаска — бриф.txt">Скачать бриф</a>
+        <button id="share">Поделиться</button>
+        <button id="copy">Скопировать</button>
+      </div>
+      <p role="status" id="status"></p>
+      <button id="edit">Вернуться к редактированию</button>
+    </div>
+  </dialog>
+</body>
+</html>

@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Дом кухни — мастерская кухонь на заказ</title>
+<meta name="description" content="Прямые, угловые кухни и кухни с островом по вашим размерам. Выберите планировку, рассмотрите материалы и соберите подборку для своего дома.">
+<meta name="theme-color" content="#303e2a">
+<meta property="og:title" content="Дом кухни — кухни по вашим размерам">
+<meta property="og:image" content="img/oliva.webp">
+<link rel="icon" href="img/mark.svg">
+<link rel="preload" href="fonts/prata.ttf" as="font" type="font/ttf" crossorigin>
+<link rel="preload" href="fonts/manrope.ttf" as="font" type="font/ttf" crossorigin>
+<link rel="stylesheet" href="home.css">
+<script defer src="kitchens.js"></script>
+</head>
+<body id="top">
+<svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" class="icons">
+  <symbol viewBox="0 0 44 48" id="home"><path d="M2 46V16L22 2l20 14v30H2Zm0-30h40M22 2v44M7 46V31a15 15 0 0 1 30 0v15" stroke-width="2"/></symbol>
+  <symbol id="heart" viewBox="0 0 24 24"><path d="M12 21C9 18 2 13.3 2 8a5.4 5.4 0 0 1 10-2.8A5.4 5.4 0 0 1 22 8c0 5.3-7 10-10 13Z"/></symbol>
+  <symbol id="plus" viewBox="0 0 24 24"><path d="M2 12h20M12 2v20"/></symbol>
+</svg>
+<a class="skip" href="#catalog">Перейти к кухням</a>
+<main>
+<section class="hero">
+  <img class="scene" src="img/oliva.webp" alt="Оливковая кухня с дубовым островом у окна" fetchpriority="high">
+  <header class="row">
+    <a class="brand" href="#top"><svg><use href="#home"/></svg>Дом кухни</a>
+    <button class="menu" aria-expanded="false" aria-label="Меню" aria-controls="nav"><span></span><span></span></button>
+    <nav id="nav" aria-label="Разделы сайта">
+      <a href="#catalog">Каталог</a><a href="#details">Материалы</a><a href="#order">Как заказать</a><a href="#contacts">Контакты</a>
+      <button class="mobile" data-quiz>Подобрать кухню</button>
+    </nav>
+    <button class="favorites" aria-label="Избранное" data-favorites><svg><use href="#heart"/></svg><span hidden>0</span></button>
+    <button class="outline" data-quiz>Подобрать кухню</button>
+  </header>
+  <div class="lead">
+    <p class="kicker">Мастерская кухонь на заказ</p>
+    <h1>Кухня, где<br>собираются все</h1>
+    <a class="btn" href="#catalog">Смотреть кухни</a>
+  </div>
+  <button class="feature" aria-label="Подробнее о кухне Олива" data-view="oliva">
+    <span><small>В деталях</small>Кухня «Олива»</span><i><svg><use href="#plus"/></svg></i>
+  </button>
+</section>
+<section id="catalog" class="block" aria-labelledby="galleryTitle">
+  <div class="row heading">
+    <h2 id="galleryTitle">Наши кухни</h2>
+    <div class="filters" aria-label="Планировка" role="group">
+      <button data-filter="all" aria-pressed="true">Все</button>
+      <button data-filter="line" aria-pressed="false">Прямые</button>
+      <button data-filter="corner" aria-pressed="false">Угловые</button>
+      <button data-filter="island" aria-pressed="false">С островом</button>
+    </div>
+  </div>
+  <div id="grid" class="gallery"></div>
+  <div class="row picklist">
+    <p>Отмечайте сердцем кухни, которые хотите сравнить.</p>
+    <button class="link" data-favorites>Моя подборка <span id="count">(0)</span></button>
+  </div>
+</section>
+<section class="planner" id="quiz" aria-label="Подбор кухни">
+  <div class="drawing">
+    <svg viewBox="0 0 480 340" aria-hidden="true" class="plan">
+      <defs>
+        <pattern id="panel" x="30" y="46" width="60" height="62" patternUnits="userSpaceOnUse"><path d="M1 1h58v60H1Z"/></pattern>
+        <g id="stool"><circle r="19"/><circle r="16"/><path d="M-23 0a23 23 0 0 0 46 0"/></g>
+        <g id="chair"><path d="M-21 -12h42v32q-21 7-42 0Z M-24 13v11q24 7 48 0V13"/></g>
+      </defs>
+      <path d="M18 275V34H462V275M26 275V42H454V275M30 27V11M450 27V11M30 19H450M25 24l10-10m410 10 10-10"/>
+      <rect x="30" y="46" width="420" height="62" fill="url(#panel)"/>
+      <path d="M31 47l58 60M89 47l-58 60M155 59h50v36h-50Z M180 54v15 M327 52h66v49h-66Z"/>
+      <circle cx="344" cy="68" r="10"/><circle cx="375" cy="86" r="10"/><circle cx="344" cy="87" r="6"/><circle cx="375" cy="66" r="7"/>
+      <g id="wing"><rect x="30" y="108" width="60" height="186" fill="url(#panel)"/><path d="M29 301H92M18 275v25H26v-25"/></g>
+      <g id="table"><rect x="190" y="195" width="164" height="83" rx="39"/><use href="#chair" x="240" y="288"/><use href="#chair" x="303" y="288"/><use href="#chair" transform="translate(240 185) rotate(180)"/><use href="#chair" transform="translate(303 185) rotate(180)"/><circle cx="272" cy="237" r="17"/><circle cx="272" cy="237" r="14"/></g>
+      <g id="isle"><rect x="119" y="195" width="242" height="89" rx="4"/><path d="M120 256h240m-180 0v-60m60 0v60m60 0v-60"/><use href="#stool" x="176" y="302"/><use href="#stool" x="240" y="302"/><use href="#stool" x="304" y="302"/></g>
+    </svg>
+  </div>
+  <div id="steps"></div>
+</section>
+<section class="block materials" id="details">
+  <div class="sheet">
+    <h2>Кухня в деталях</h2>
+    <div class="tabs">
+      <button data-detail="boards" aria-expanded="true" aria-controls="boards-text">Цвет и фактура <svg><use href="#plus"/></svg></button>
+      <p id="boards-text">На утреннем солнце оливковый кажется теплее, вечером уходит в глубокий зелёный. Приложите образец фасада к полу и фартуку у себя дома. К этому оттенку мы подобрали светлый дуб и матовую латунь.</p>
+      <button data-detail="drawer" aria-expanded="false" aria-controls="drawer-text">Хранение под рукой <svg><use href="#plus"/></svg></button>
+      <p id="drawer-text" hidden>Если посудомойка рядом, приборы можно разложить одним движением. Проверьте, чтобы её открытая дверца не перекрывала ящик. Ширину отделений подберём под ваши лопатки, венчики и столовые приборы.</p>
+    </div>
+  </div>
+  <img id="detailPhoto" loading="lazy" src="img/boards.webp" width="762" height="506" alt="Образцы фасадов, дуба и светлого камня с латунной ручкой">
+</section>
+<section class="block order" id="order">
+  <div>
+    <h2>Как заказать</h2>
+    <p>Выберите кухню, которая вам близка. Укажите размеры комнаты и пожелания, чтобы подготовить запрос на расчёт.</p>
+    <button class="btn dark" data-brief>Составить запрос</button>
+  </div>
+  <div class="faq">
+    <details open><summary>Что нужно для первого расчёта?</summary><p>Хватит длины стен и высоты потолка. Отметьте окно и дверь на простом рисунке, подпишите расстояния до углов. Если технику уже выбрали, добавьте названия моделей в запрос.</p></details>
+    <details><summary>От чего зависит стоимость?</summary><p>На одной и той же стене можно разместить шкафы с полками или выдвижные секции с внутренними ящиками. Цена будет разной. В смете отдельно показываем корпуса и фасады, столешницу, механизмы, доставку и сборку.</p></details>
+    <details><summary>Можно изменить цвет или планировку?</summary><p>Да. Например, у «Вишни» можно сохранить винные фасады, продолжить столешницу вдоль второй стены и добавить пенал для холодильника. На замере проверим, куда откроются дверцы и сколько места останется для прохода.</p></details>
+    <details><summary>На каком этапе ремонта делать замер?</summary><p>Первую встречу лучше провести до разводки электрики и воды. Так можно заранее разметить розетки и выводы под технику. Контрольные размеры снимаем после чистовой отделки, перед запуском мебели в производство.</p></details>
+    <details><summary>Как проходит установка?</summary><p>Сначала выставляем корпуса, затем подгоняем столешницу и навешиваем фасады. В конце вместе проверяем зазоры, доводчики и полный ход ящиков. Для каменной столешницы может понадобиться отдельный замер после сборки корпусов.</p></details>
+  </div>
+</section>
+</main>
+<footer id="contacts">
+  <div class="contact-row">
+    <h2>Обсудим вашу кухню?</h2>
+    <address>
+      <a href="tel:+78129542315">+7 (812) 954-23-15</a>
+      <a href="mailto:studio@dom-kuhni.ru">studio@dom-kuhni.ru</a>
+    </address>
+  </div>
+  <div class="row foot-links">
+    <a class="brand" href="#top"><svg aria-hidden="true"><use href="#home"/></svg>Дом кухни</a>
+    <a href="#catalog">Каталог</a>
+    <button data-favorites>Избранное</button>
+    <button data-quiz>Подобрать кухню</button>
+    <a class="up" href="#top">Наверх</a>
+  </div>
+</footer>
+<dialog aria-labelledby="dialogTitle">
+  <button class="close" aria-label="Закрыть" autofocus><svg><use href="#plus"/></svg></button>
+  <div id="content"></div>
+</dialog>
+</body></html>
