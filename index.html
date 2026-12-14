@@ -2098,7 +2098,10 @@ function draw(){
  
  headline.style.translate='0 '+(-leave*H*.042)+'px';headline.style.opacity=1-cut(.005,.111);
  headline.inert=leave>.8;
- portrait.style.marginBottom=(-sink*h*.9)+'px';portrait.style.opacity=(1-sink)*smooth(progress(120,660));
+ portrait.style.marginBottom=(-sink*h*.9)+'px';
+ const portraitFade=phoneInput.matches?cut(.015,.165):sink;
+ portrait.style.opacity=(1-portraitFade)*smooth(progress(120,660));
+ portrait.style.visibility=phoneInput.matches&&portraitFade===1?'hidden':'';
  motion.hidden=replay.hidden=s>.052;
  book.style.visibility=wordIn?'visible':'hidden';
  hits.style.visibility=foot.style.visibility=isEnd?'visible':'hidden';
