@@ -2015,7 +2015,6 @@ const areas=selection.map((i,k)=>{
  {
    el.className='project-hit';el.setAttribute('aria-label','Открыть кейс «Срез»');
    el.setAttribute('aria-haspopup','dialog');el.setAttribute('aria-controls','study');
-   el.innerHTML='<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 17 17 3M4 3h13v13"/></svg>';
  }
  if(k!==5){el.removeAttribute('aria-haspopup');el.removeAttribute('aria-controls');el.setAttribute('aria-label','Открыть сайт «'+names[i]+'» в новой вкладке')}
  el.onclick=()=>viewCover(k);hits.append(el);return el;

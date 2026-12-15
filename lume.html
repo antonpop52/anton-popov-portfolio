@@ -56542,7 +56542,9 @@ function remap(value,before,after){
  const t=(value-before[i-1])/(before[i]-before[i-1])
  return after[i-1]+t*(after[i]-after[i-1])
 }
+let swipeBounds=null
 function measure(){
+ swipeBounds=null
  const oldStops=stops
  const resized=W&&W!==document.documentElement.clientWidth
  settled=false
@@ -56698,6 +56700,7 @@ function step(now){
  else prevTime=0
 }
 function cancel(){
+ swipeBounds=null
  if(trip)anchor=trip.to
  clearTimeout(restTimer)
  trip=null
@@ -56715,6 +56718,11 @@ function glide(to,time,target){
  request()
 }
 function rest(){
+ if(!held&&swipeBounds){
+  clearTimeout(swipeBounds.timer)
+  const bounds=swipeBounds
+  bounds.timer=setTimeout(()=>{if(swipeBounds===bounds&&!held)swipeBounds=null},140)
+ }
  clearTimeout(restTimer)
  if(trip||held||motion.matches||dialog.open||bag.open)return
  const position=scrollY
@@ -56753,6 +56761,14 @@ aboutLink.onclick=e=>{
 for(const type of ['wheel','touchstart','pointerdown','keydown'])window.addEventListener(type,cancel,{passive:true})
 // A native pan cancels pointer events while the finger is still on the glass.
 // Only touchend/touchcancel tell us when snapping can resume.
+// Limit a native fling to the next landing, in either direction.
+window.addEventListener('touchstart',e=>{
+ if(e.touches.length!==1||motion.matches||dialog.open||bag.open)return
+ const landings=[0,H,detail,exit,end,stops[7],stops[8]]
+ const start=scrollY
+ swipeBounds={min:landings.filter(v=>v<start-2).at(-1)??0,
+              max:landings.find(v=>v>start+2)??Infinity}
+},{passive:true})
 function hold(on){
  held=on
  if(!held)rest()
@@ -56774,6 +56790,13 @@ window.addEventListener('keydown',e=>{
  else glide(0,Math.max(180,580*y/H),title)
 })
 window.addEventListener('scroll',()=>{
+ if(swipeBounds&&!trip&&!motion.matches){
+  const limit=Math.max(swipeBounds.min,Math.min(swipeBounds.max,scrollY))
+  if(Math.abs(limit-scrollY)>0.5){
+   scrollTo(0,limit)
+   anchor=y=limit
+  }
+ }
  if(trip&&Math.abs(scrollY-trip.expected)>2)cancel()
  if(!trip){request();rest()}
 },{passive:true})
